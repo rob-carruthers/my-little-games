@@ -15,21 +15,22 @@
         ];
         env.UV_PYTHON_DOWNLOADS = "never";
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
-          pkgs.stdenv.cc.cc.lib # libstdc++ for manylinux wheels
-          pkgs.zlib
-          pkgs.libGL
-          pkgs.libglvnd
-          pkgs.libX11
-          pkgs.libXext
-          pkgs.libXi
-          pkgs.libXrandr
-          pkgs.libXcursor
-          pkgs.libXinerama
-          pkgs.libXxf86vm
           pkgs.fontconfig
           pkgs.freetype
+          pkgs.libGL
+          pkgs.libglvnd
           pkgs.libpulseaudio
+          pkgs.libX11
+          pkgs.libXcursor
+          pkgs.libXext
+          pkgs.libXi
+          pkgs.libXinerama
+          pkgs.libXrandr
+          pkgs.libXrender
+          pkgs.libXxf86vm
           pkgs.openal
+          pkgs.stdenv.cc.cc.lib # libstdc++ for manylinux wheels
+          pkgs.zlib
         ];
       };
     };
