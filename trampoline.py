@@ -7,23 +7,22 @@ WINDOW_TITLE = "Platformer"
 TILE_SCALING = 0.5
 
 
-def add_animal(x: int) -> arcade.Sprite:
-    texture = arcade.load_texture(
-        ":resources:images/animated_characters/female_adventurer/femaleAdventurer_idle.png",
-    )
-    sprite = arcade.Sprite(texture)
-    sprite.center_x = x
-    sprite.center_y = 600
-
-    return sprite
+class Animal(arcade.Sprite):
+    def __init__(self, x: int) -> None:
+        texture = arcade.load_texture(
+            ":resources:images/animated_characters/female_adventurer/femaleAdventurer_idle.png",
+        )
+        super().__init__(texture)
+        self.center_x = x
+        self.center_y = 600
+        self.velocity = (0.0, 0.0)
 
 
 class GameView(arcade.Window):
     def __init__(self) -> None:
         super().__init__(*WINDOW_SIZE, WINDOW_TITLE)
 
-        self.animal_list = arcade.SpriteList()
-        self.velocity: dict[arcade.Sprite, float] = {}
+        self.animal_list: arcade.SpriteList[Animal] = arcade.SpriteList()
 
         self.platform_list = arcade.SpriteList(use_spatial_hash=True)
         self.trampoline_list = arcade.SpriteList(use_spatial_hash=False)
@@ -55,12 +54,11 @@ class GameView(arcade.Window):
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Call whenever a key is pressed."""
         if symbol == arcade.key.SPACE:
-            animal = add_animal(random.randint(205, 600))
+            animal = Animal(random.randint(205, 600))
             self.animal_list.append(animal)
-            self.velocity[animal] = 0.0
 
-    def bounce_check(self, animal: arcade.Sprite, previous_bottom: int):
-        if self.velocity[animal] <= 0:
+    def bounce_check(self, animal: Animal, previous_bottom: int):
+        if animal.velocity[1] <= 0:
             for platform in self.platform_list:
                 if (
                     previous_bottom >= platform.top
@@ -68,7 +66,7 @@ class GameView(arcade.Window):
                     and arcade.check_for_collision(animal, platform)
                 ):
                     animal.bottom = platform.top
-                    self.velocity[animal] = 0
+                    animal.velocity = (0.0, 0.0)
                     break
 
             for trampoline in self.trampoline_list:
@@ -78,14 +76,14 @@ class GameView(arcade.Window):
                     and arcade.check_for_collision(animal, trampoline)
                 ):
                     animal.bottom = trampoline.top
-                    self.velocity[animal] = self.bounce_speed
+                    animal.velocity = (0, self.bounce_speed)
                     break
 
     def on_update(self, delta_time: float) -> None:
         for animal in self.animal_list:
             previous_bottom = animal.bottom
-            self.velocity[animal] -= self.gravity
-            animal.center_y += self.velocity[animal]
+            animal.velocity = (0.0, animal.velocity[1] - self.gravity)
+            animal.center_y += animal.velocity[1]
 
             self.bounce_check(animal, previous_bottom)
 
